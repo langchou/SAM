@@ -11,8 +11,8 @@ RUN go mod download
 
 # Copy source and build.
 COPY . .
-ARG TARGETOS=linux
-ARG TARGETARCH=amd64
+ARG TARGETOS
+ARG TARGETARCH
 RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -ldflags="-s -w" -o sam ./cmd/sam
 
 # Runtime stage

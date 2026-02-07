@@ -55,6 +55,16 @@ func main() {
 	defer pool.Close()
 	logger.Info("connected to database")
 
+	// Run database migrations.
+	migrationsDir := "migrations"
+	if _, err := os.Stat(migrationsDir); os.IsNotExist(err) {
+		migrationsDir = "/migrations" // Docker image path
+	}
+	if err := postgres.Migrate(ctx, pool, migrationsDir, logger); err != nil {
+		logger.Error("failed to run migrations", "error", err)
+		os.Exit(1)
+	}
+
 	// Initialize Redis client.
 	redisOpts, err := redis.ParseURL(cfg.Redis.URL)
 	if err != nil {
