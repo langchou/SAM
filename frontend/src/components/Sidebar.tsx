@@ -1,7 +1,6 @@
 import { NavLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
-  LayoutDashboard,
   Server,
   Bell,
   AlertTriangle,
@@ -15,8 +14,7 @@ interface SidebarProps {
 }
 
 const navItems = [
-  { to: '/', labelKey: 'sidebar.dashboard', icon: LayoutDashboard },
-  { to: '/services', labelKey: 'sidebar.services', icon: Server },
+  { to: '/', labelKey: 'sidebar.services', icon: Server },
   { to: '/alerts', labelKey: 'sidebar.alerts', icon: Bell },
   { to: '/incidents', labelKey: 'sidebar.incidents', icon: AlertTriangle },
 ];
