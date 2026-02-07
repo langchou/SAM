@@ -1,0 +1,32 @@
+# Version control
+.git
+.gitignore
+
+# IDE and editor files
+.vscode
+.idea
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Trellis project management
+.trellis
+
+# Node modules (frontend)
+frontend/node_modules
+
+# Go test and build cache
+backend/tests/integration
+
+# Docker
+docker-compose.yml
+docker-compose.yaml
+.dockerignore
+
+# Documentation
+*.md
+LICENSE

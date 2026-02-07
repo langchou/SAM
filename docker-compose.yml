@@ -1,0 +1,86 @@
+services:
+  postgres:
+    image: timescale/timescaledb:latest-pg16
+    container_name: sam-postgres
+    environment:
+      POSTGRES_DB: sam
+      POSTGRES_USER: sam
+      POSTGRES_PASSWORD: ${SAM_DB_PASSWORD:-password}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sam -d sam"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: sam-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    command: redis-server --appendonly yes
+    restart: unless-stopped
+
+  backend:
+    image: ghcr.io/langchou/sam-backend:${SAM_VERSION:-latest}
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: sam-backend
+    environment:
+      SAM_SERVER_PORT: "8080"
+      SAM_DATABASE_URL: "postgres://sam:${SAM_DB_PASSWORD:-password}@postgres:5432/sam?sslmode=disable"
+      SAM_REDIS_URL: "redis://redis:6379"
+      SAM_AUTH_JWT_SECRET: "${SAM_JWT_SECRET:-change-me-in-production}"
+      SAM_INGEST_API_KEY: "${SAM_INGEST_API_KEY:-changeme}"
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "/sam", "--help"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    restart: unless-stopped
+
+  frontend:
+    image: ghcr.io/langchou/sam-frontend:${SAM_VERSION:-latest}
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: sam-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:80/"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+    driver: local
+  redisdata:
+    driver: local
